@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сэтгэл зүйн шалгаалт: Стресс ба би</title>
+<meta name="description" content="Стресс, сэтгэл судлалын үндсийг 6 асуултаар шалгах интерактив тест. Асуулт бүрийн дараа тайлбар, төгсгөлд дүн гарна.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#4b4fd6">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Стресс ба би: сэтгэл зүйн шалгаалт">
+<meta property="og:description" content="6 асуултаар стресс, сэтгэл судлалын мэдлэгээ шалга.">
+<meta property="og:locale" content="mn_MN">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧠%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#eef5f1;--card:#fff;--ink:#16302b;--mute:#5d7a73;--accent:#4b4fd6;--on:#fff;--ok:#1f8a5b;--okbg:#dff3e8;--bad:#b4531a;--badbg:#fbe9da;--line:#cfe0d9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c19;--card:#18292560;--ink:#e6f2ee;--mute:#93b1a9;--accent:#8c90ff;--on:#0f1c19;--ok:#6fd6a3;--okbg:#17382c;--bad:#f0a46b;--badbg:#3a2616;--line:#2b423c;color-scheme:dark}}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:1.6rem;line-height:1.2;margin:8px 0 6px}
+p{margin:0 0 14px}
+.mute{color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:16px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.q{font-size:1.2rem;font-weight:600;margin:18px 0 14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;min-height:48px}
+.opt:focus-visible,.go:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.why{background:var(--card);border-left:4px solid var(--accent);padding:12px 14px;border-radius:8px;margin:12px 0}
+.go{background:var(--accent);color:var(--on);border:0;border-radius:14px;padding:14px 22px;font-weight:700;min-height:48px;width:100%}
+.score{font-size:3rem;font-weight:800;margin:6px 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+<h1>Стресс ба би: сэтгэл зүйн шалгаалт</h1>
+<p class="mute">Сэтгэл судлал ба таны мэргэжил. 6 асуулт, асуулт бүрийн дараа тайлбар гарна.</p>
+<button class="go" id="begin">Эхлэх</button>
+</section>
+
+<section id="play" class="hide">
+<div class="bar"><i id="fill"></i></div>
+<div class="mute" id="count"></div>
+<div class="q" id="q"></div>
+<div id="opts"></div>
+<div class="why hide" id="why"></div>
+<button class="go hide" id="next">Дараагийн асуулт</button>
+</section>
+
+<section id="end" class="hide">
+<h1>Таны дүн</h1>
+<div class="score" id="score"></div>
+<p id="verdict"></p>
+<button class="go" id="again">Дахин тоглох</button>
+</section>
+</main>
+<script>
+var Q=[
+{q:"Сэтгэл судлал юуг судалдаг шинжлэх ухаан вэ?",o:["Зөвхөн сэтгэцийн өвчнийг","Хүний сэтгэцийн үйл явц ба зан үйлийг","Зөвхөн хүний тархины бүтцийг"],a:1,w:"Сэтгэл судлал нь хүний бодол, мэдрэмж, зан үйл болон тэдгээрийн шалтгааныг судалдаг."},
+{q:"Стресстэй үед биед юу тохиолддог вэ?",o:["Зүрх түргэн цохилж, булчин чангардаг","Бие бүрэн суларч, нойрмоглодог","Юу ч өөрчлөгддөггүй"],a:0,w:"Аюулд бие “тэмцэх эсвэл зугтах” горимд орж, адреналин ялгаруулдаг."},
+{q:"Йеркс-Додсоны хуулиар ямар түвшний сэтгэлийн догдлолтой үед гүйцэтгэл хамгийн сайн байдаг вэ?",o:["Огт догдлохгүй үед","Дунд зэргийн үед","Хэт их догдолсон үед"],a:1,w:"Бага зэрэг догдлол сэргээдэг ч хэт их стресс гүйцэтгэлийг муутгадаг."},
+{q:"Стрессийг бууруулах хамгийн баталгаатай аргуудын нэг аль нь вэ?",o:["Өдөржин утас гүйлгэх","Нойроо хасч ажиллах","Тогтмол хөдөлгөөн, хангалттай нойр, удаан амьсгал"],a:2,w:"Дасгал, нойр, амьсгалын арга нь стрессийн даралтыг шууд багасгадаг."},
+{q:"Мэргэжлийн шаналал (burnout)-ын гол шинж аль нь вэ?",o:["Байнгын ядрал, ажилд хайхрамжгүй хандах","Нэг өдрийн ядаргаа","Ажлаа сайн хийж байгаадаа баярлах"],a:0,w:"Burnout нь удаан үргэлжилсэн стрессээс үүсдэг: ядрал, цөхрөл, үр бүтээмж буурах."},
+{q:"Стресс хэт даамжирвал юу хийх нь зөв бэ?",o:["Ганцаараа тэсэх","Найз, гэр бүлдээ хэлж, шаардлагатай бол сэтгэл зүйчид хандах","Мэдрэмжээ үл тоох"],a:1,w:"Тусламж хүсэх нь сулрал биш. Эрт хандах тусам эдгэрэлт хурдан байдаг."}];
+var i=0,s=0,done=false;
+var $=function(id){return document.getElementById(id)};
+function show(id){["start","play","end"].forEach(function(x){$(x).classList.toggle("hide",x!==id)})}
+function render(){
+ var d=Q[i];done=false;
+ $("count").textContent=(i+1)+" / "+Q.length;
+ $("fill").style.width=(i/Q.length*100)+"%";
+ $("q").textContent=d.q;
+ $("why").classList.add("hide");$("next").classList.add("hide");
+ var box=$("opts");box.textContent="";
+ d.o.forEach(function(t,k){
+  var b=document.createElement("button");b.className="opt";b.textContent=t;
+  b.onclick=function(){pick(k,b)};box.appendChild(b);
+ });
+}
+function pick(k,b){
+ if(done)return;done=true;
+ var d=Q[i],all=$("opts").children;
+ if(k===d.a){s++;b.classList.add("ok")}else{b.classList.add("bad");all[d.a].classList.add("ok")}
+ $("why").textContent=d.w;$("why").classList.remove("hide");
+ $("next").textContent=i===Q.length-1?"Дүнг харах":"Дараагийн асуулт";
+ $("next").classList.remove("hide");
+}
+$("begin").onclick=function(){i=0;s=0;show("play");render()};
+$("next").onclick=function(){
+ i++;
+ if(i<Q.length){render();return}
+ $("fill").style.width="100%";
+ $("score").textContent=s+" / "+Q.length;
+ $("verdict").textContent=s>=5?"Маш сайн! Та стресс болон сэтгэл зүйн үндсийг сайн мэдэж байна."
+  :s>=3?"Сайн байна. Тайлбаруудыг дахин уншаад дахин оролдоод үз."
+  :"Зүгээр, эхлэл л болж байна. Дахин тоглоод шинэ зүйл сурна.";
+ show("end");
+};
+$("again").onclick=function(){show("start")};
+</script>
+</body>
+</html>
